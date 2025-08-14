@@ -1,103 +1,72 @@
-import Image from "next/image";
+"use client";
+import { Canvas } from "@react-three/fiber";
+import { Suspense, useState } from "react";
+import { Book } from "@/components/magazine/Book";
+import { Environment, Float } from "@react-three/drei";
+import Link from "next/link";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    const [page, setPage] = useState(0);
+    const [textColor, setTextColor] = useState("");
+    const [bgColor, setBgColor] = useState("");
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    const handleLogoEnter = () => {
+        const colorOptions = ["text-bcred", "text-bcyellow", "text-bcpurple", "text-bccyan"];
+        const bgCompliment: {[textColor: string]: string} = {
+            "text-bcred": "bg-bcyellow",
+            "text-bccyan": "bg-bcred",
+            "text-bcpurple": "bg-bccyan",
+            "text-bcyellow": "bg-bcpurple"
+        }
+        const randomIndex = Math.floor(Math.random() * colorOptions.length);
+        const chosenColor = colorOptions[randomIndex];
+        setTextColor(chosenColor);
+        setBgColor(bgCompliment[chosenColor])
+    }
+
+    const handleLogoLeave = () => {
+        setTextColor("color-black");
+        setBgColor("bg-offwhite");
+    }
+
+    return (
+        <div className={`relative flex h-full flex-col w-full ${textColor} ${bgColor} transition-all duration-300 ease-in-out`}>
+            <p className="fixed bottom-[.5rem] right-[1rem]">(scroll)</p>
+            <Link href="/" onPointerEnter={() => handleLogoEnter()} onPointerLeave={() => handleLogoLeave()} className="uppercase z-50 font-bold text-4xl fixed left-[1rem] top-[.5rem]">Buttercup</Link>
+            <Link href="/" className="group z-30 mix-blend-difference flex font-bold absolute text-[10em] left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                <h1 className="group-hover:underline z-30">I</h1>
+                <h1 className="group-hover:underline z-30">S</h1>
+                <h1 className="group-hover:underline z-10">S</h1>
+                <h1 className="group-hover:underline z-30">U</h1>
+                <h1 className="group-hover:underline z-10">E</h1>
+                <h1 className="group-hover:underline ml-[1rem]">1</h1>
+            </Link>
+            <div className="min-h-screen z-20">
+                <Canvas shadows camera={{ position: [-0.5, 1, 3], fov: 45 }} gl={{ alpha: true }}
+                    style={{ background: 'transparent' }}>
+                    <group position-y={0}>
+                        <Suspense fallback={null}>
+                            <>
+                                <Float rotation-x={-Math.PI / 4} speed={1} floatIntensity={0.5} rotationIntensity={1}>
+                                    <Book page={page} setPage={setPage} />
+                                </Float>
+                                <directionalLight position={[2, 5, 2]} intensity={0.5} castShadow shadow-mapSize-width={2048}
+                                    shadow-mapSize-height={2048} shadow-bias={-0.0001} />
+                                <ambientLight intensity={0.3} />
+                                <Environment preset="warehouse" background={false} />
+                            </>
+                        </Suspense>
+                    </group>
+                </Canvas>
+            </div>
+            <div className="min-h-[100vh] bg-inherit">
+            asdf
+            </div>
+            <Link href="/" className="group flex justify-between w-full uppercase bg-inherit">
+                <h1 className="font-bold text-[10em] group-hover:underline">Buy</h1>
+                <h1 className="font-bold text-[10em] group-hover:underline">issue</h1>
+                <h1 className="font-bold text-[10em] group-hover:underline">001</h1>
+            </Link>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+    );
 }
